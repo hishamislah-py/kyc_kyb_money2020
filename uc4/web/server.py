@@ -14,6 +14,11 @@ finds any.
 POST always redirects (303) rather than rendering, so a refresh cannot replay an
 action. The outcome travels back in the query string and is shown once.
 
+Every page, file and action sits behind the demo login (web/auth.py) unless
+AUTH_ENABLED is false. Only /login, /logout and /static/ are open: a page asked
+for while signed out redirects to /login, and a JSON export or a document file
+answers 401 with JSON.
+
     python tools/serve.py
     python tools/serve.py --port 8700 --no-browser
 """
@@ -32,7 +37,7 @@ sys.path.insert(0, str(UC4))
 
 from app import data                                                  # noqa: E402
 from orchestrator import clock                                        # noqa: E402
-from web import render                                                # noqa: E402
+from web import auth, render                                          # noqa: E402
 
 STATIC = Path(__file__).resolve().parent / "static"
 
@@ -77,6 +82,8 @@ CONTENT_TYPES = {".css": "text/css; charset=utf-8", ".js": "text/javascript; cha
 
 class Handler(BaseHTTPRequestHandler):
     server_version = "WallesterUC4"
+    # Who is signed in for this request; None while auth is off.
+    user = None
 
     # -- plumbing ---------------------------------------------------------
     def log_message(self, fmt, *args):            # one tidy line, not two
@@ -133,12 +140,67 @@ class Handler(BaseHTTPRequestHandler):
     # by however many days the demo clock has been advanced (zero until it is).
     # Swapped inside the lock, because the clock is one process-wide setting.
     def do_GET(self):
+        if self._gate():
+            return
         with _lock, clock.use(data.demo_clock(connection())):
             self._get()
 
     def do_POST(self):
+        if self._gate():
+            return
         with _lock, clock.use(data.demo_clock(connection())):
             self._post()
+
+    # -- the demo login -----------------------------------------------------
+    def _gate(self) -> bool:
+        """Answers the login routes and every signed-out request itself, and
+        says so; otherwise records who is signed in and lets the request on."""
+        url = urlparse(self.path)
+        path = url.path
+        if not auth.enabled():
+            if path in (auth.LOGIN_PATH, auth.LOGOUT_PATH):
+                self._redirect("/")
+                return True
+            return False
+        self.user = auth.read_session(self._cookies().get(auth.COOKIE))
+        if path == auth.LOGOUT_PATH:
+            self._redirect(auth.LOGIN_PATH, cookies=[auth.clear_cookie()])
+            return True
+        if path == auth.LOGIN_PATH:
+            self._login(url)
+            return True
+        if self.user or auth.is_public(path):
+            return False
+        if path == "/favicon.ico":
+            # Asked for by the browser itself, on the sign-in page too. There
+            # is none; a plain 404, not a redirect or a page with the sidebar.
+            self._send(b"not found", 404, "text/plain; charset=utf-8")
+            return True
+        if auth.is_api(path):
+            self._send(b'{"error": "authentication required"}', 401,
+                       "application/json; charset=utf-8")
+            return True
+        # A page, or a form posted after the session ran out: sign in, then
+        # come back to the page (for a form, the page it was posted from).
+        target = self.path if self.command != "POST" else self._form().get("back", "/")
+        self._redirect(auth.LOGIN_PATH + "?" + urlencode({"next": auth.safe_next(target)}))
+        return True
+
+    def _login(self, url):
+        if self.command != "POST":
+            wanted = auth.safe_next(parse_qs(url.query).get("next", ["/"])[0])
+            if self.user:
+                return self._redirect(wanted)
+            return self._html(render.login_page(next_url=wanted))
+        form = self._form()
+        wanted = auth.safe_next(form.get("next"))
+        email = form.get("email", "")
+        if auth.check_credentials(email, form.get("password", "")):
+            return self._redirect(wanted,
+                                  cookies=[auth.session_cookie(auth.username())])
+        # One message for either field, and the password is never sent back.
+        return self._html(render.login_page(next_url=wanted, email=email,
+                                            error=auth.ERROR_TEXT), 401)
 
     # -- GET --------------------------------------------------------------
     def do_HEAD(self):
@@ -239,7 +301,8 @@ class Handler(BaseHTTPRequestHandler):
                     return self._html(self._not_found(path), 404)
 
                 html = render.page(title, body, active, conn=conn, case_id=case_id,
-                                   role=role, reviewer=reviewer, flash=flash)
+                                   role=role, reviewer=reviewer, flash=flash,
+                                   user=self.user)
             return self._html(html)
         except KeyError as err:
             return self._html(self._not_found(str(err)), 404)
@@ -249,8 +312,10 @@ class Handler(BaseHTTPRequestHandler):
     def _static(self, path):
         name = path[len("/static/"):]
         target = (STATIC / name).resolve()
-        if not str(target).startswith(str(STATIC.resolve())) or not target.exists():
-            return self._html(self._not_found(path), 404)
+        if not str(target).startswith(str(STATIC.resolve())) or not target.is_file():
+            # Plain text, not the console's 404 page: /static/ is open without
+            # signing in, and that page carries the sidebar and its cases.
+            return self._send(b"not found", 404, "text/plain; charset=utf-8")
         ctype = CONTENT_TYPES.get(target.suffix.lower(), "application/octet-stream")
         return self._send(target.read_bytes(), ctype=ctype)
 
@@ -468,9 +533,9 @@ class Handler(BaseHTTPRequestHandler):
                 conn = connection()
                 first = next((r["case_id"] for r in data.dashboard(conn)), None)
                 return render.page("Not found", body, "", conn=conn, case_id=first,
-                                   role=role, reviewer=reviewer)
+                                   role=role, reviewer=reviewer, user=self.user)
         except Exception:
-            return render.page("Not found", body, "", conn=None)
+            return render.page("Not found", body, "", conn=None, user=self.user)
 
     def _no_case(self, case_id):
         return self._shell(render.note(

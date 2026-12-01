@@ -39,6 +39,7 @@ from test_demo_case_checks import OTHER_COMPANY                       # noqa: E4
 from tools import make_sample_documents as samples                    # noqa: E402
 from tools.run_demo import run as run_demo                            # noqa: E402
 from web import render as console, server as console_server           # noqa: E402
+import console_login                                                  # noqa: E402
 
 KB = KnowledgeBase()
 ROLES = ("analyst", "compliance")
@@ -268,7 +269,7 @@ def test_the_queue_puts_critical_and_sanctions_cases_first(conn):
 @pytest.mark.parametrize("role", ROLES)
 def test_next_case_only_ever_opens_an_eligible_case(console_site, role):
     c, base = console_site
-    b = Browser(base, cookies=f"role={role}")
+    b = Browser(base, cookies=f"role={role}; " + console_login.session_cookie(base))
     eligible = [r["case_id"] for r in data.queue(c, role)]
     seen, current = [], None
     for _ in range(len(eligible) + 1):
@@ -390,6 +391,7 @@ def test_my_queue_can_be_viewed_as_either_role_through_the_existing_settings_rou
     existing /action/settings route; every action still checks the role."""
     c, base = console_site
     b = Browser(base)
+    console_login.sign_in(b.o, base)
     page = b.go("/queue")[2]
     form = re.search(r'<form method="post" action="/action/settings".*?</form>', page, re.S)
     assert form and 'name="role"' in form.group(0)

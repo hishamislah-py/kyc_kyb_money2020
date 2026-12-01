@@ -29,6 +29,7 @@ sys.path.insert(0, str(ROOT))
 
 from app import data                                                  # noqa: E402
 from web import render, server                                        # noqa: E402
+import console_login                                                  # noqa: E402
 
 
 @pytest.fixture(scope="module")
@@ -50,6 +51,7 @@ def site(tmp_path_factory):
     opener = urllib.request.build_opener(
         urllib.request.HTTPCookieProcessor(CookieJar()),
         NoRedirect())
+    console_login.sign_in(opener, f"http://127.0.0.1:{port}")
     yield f"http://127.0.0.1:{port}", opener
 
     httpd.shutdown()

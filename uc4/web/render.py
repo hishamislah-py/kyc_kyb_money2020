@@ -180,8 +180,25 @@ THEME_SWITCH = (
     "</div>\n")
 
 
+# What the console is, as the login page names it.
+APP_NAME = "Wallester UC4"
+USE_CASE = "KYC / KYB onboarding orchestration"
+# The login card's title: the use case, short enough for one line.
+LOGIN_TITLE = "KYC / KYB Onboarding"
+
+
+def _signed_in(user) -> str:
+    """Who is signed in, and Sign out, at the foot of the rail. Nothing while
+    the demo login is off (user is None)."""
+    if not user:
+        return ""
+    return ('      <div class="signedin"><span class="signedin__who" title="Signed in as '
+            + e(user) + '">' + e(user) + "</span>"
+            '<a class="signedin__out" href="/logout">Sign out</a></div>\n')
+
+
 def page(title, body, active, conn=None, case_id=None, role="analyst",
-         reviewer="analyst.demo", flash=None) -> str:
+         reviewer="analyst.demo", flash=None, user=None) -> str:
     # The MOCK badge was removed from the sidebar at the user's request. The
     # amber LIVE state is kept: with nothing on screen saying so, a console
     # pointed at a real provider would look exactly like the demo, and that is
@@ -257,11 +274,56 @@ def page(title, body, active, conn=None, case_id=None, role="analyst",
         '      <div class="kv"><span>Knowledge base</span><code>'
         + e(data.kb().version) + "</code></div>\n"
         + THEME_SWITCH
+        + _signed_in(user)
         + "    </div>\n"
         "  </aside>\n"
         '  <main class="main">\n' + flash_html + body + "\n  </main>\n"
         "</div>\n"
         '<script src="/static/app.js"></script>\n'
+        '<script type="module" src="/static/theme-switch.js"></script>\n'
+        "</body>\n</html>\n")
+
+
+def login_page(next_url="/", email="", error="") -> str:
+    """The demo login: the sign-in card on the console's canvas, with only the
+    Light / Dark / System switch in the corner - no sidebar. The password
+    field is never filled back in."""
+    alert = ""
+    if error:
+        alert = ('      <div class="note note--bad login__error" role="alert">'
+                 + e(error) + "</div>\n")
+    invalid = ' aria-invalid="true"' if error else ""
+    return (
+        '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
+        '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+        "<title>Sign in &middot; " + e(APP_NAME) + "</title>\n"
+        + THEME_HEAD
+        + '<link rel="stylesheet" href="/static/theme.css">\n'
+        '<link rel="stylesheet" href="/static/components.css">\n'
+        '<link rel="stylesheet" href="/static/app.css">\n</head>\n<body>\n'
+        '<div class="login-shell">\n'
+        '  <div class="login__theme">\n'
+        + THEME_SWITCH
+        + "  </div>\n"
+        '  <main class="main login">\n'
+        '    <section class="login__card" aria-labelledby="login-title">\n'
+        '      <h1 id="login-title">' + e(LOGIN_TITLE) + "</h1>\n"
+        '      <p class="login__sub">Sign in to continue</p>\n'
+        + alert
+        + '      <form method="post" action="/login" class="login__form" novalidate>\n'
+        '        <input type="hidden" name="next" value="' + e(next_url) + '">\n'
+        '        <div class="field"><label for="email">Email</label>'
+        '<input type="email" id="email" name="email" autocomplete="username" required'
+        + (' value="' + e(email) + '"' if email else " autofocus") + invalid + "></div>\n"
+        '        <div class="field"><label for="password">Password</label>'
+        '<input type="password" id="password" name="password"'
+        ' autocomplete="current-password" required'
+        + (" autofocus" if email else "") + invalid + "></div>\n"
+        '        <button class="btn btn--primary btn--wide" type="submit">Sign in</button>\n'
+        "      </form>\n"
+        "    </section>\n"
+        "  </main>\n"
+        "</div>\n"
         '<script type="module" src="/static/theme-switch.js"></script>\n'
         "</body>\n</html>\n")
 

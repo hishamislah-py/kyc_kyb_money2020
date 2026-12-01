@@ -35,6 +35,7 @@ from orchestrator.virus_scanner import ScanResult, VirusScanner      # noqa: E40
 from portal import server as portal_server                            # noqa: E402
 from tools.run_demo import run as run_demo                            # noqa: E402
 from web import server as console_server                              # noqa: E402
+import console_login                                                  # noqa: E402
 
 PORTAL = ROOT / "portal"
 PDF = b"%PDF-1.4\n% synthetic demo file\n"
@@ -372,6 +373,7 @@ def test_expired_wrong_and_other_case_tokens_are_refused(demo):
 
 def test_copy_customer_link_in_the_console_opens_only_that_case(demo):
     console = Browser(demo["console"])
+    console_login.sign_in(console.opener, demo["console"])
     status, where, _ = console.post("/action/customer-link", case_id="WAL-ONB-0002",
                                     back="/case/WAL-ONB-0002")
     assert status == 303 and "link=" in where
@@ -473,6 +475,7 @@ def test_case_2_end_to_end_portal_upload_console_release_through_step_5(demo):
                         ).fetchone()[0] == 0, "no paid check before a person has looked"
 
     console = Browser(demo["console"])
+    console_login.sign_in(console.opener, demo["console"])
     docs = console.get("/case/WAL-ONB-0002?tab=Documents")[1]
     assert docs.count("uploaded by applicant") >= 2
     assert "superseded" in docs, "the replaced director ID stays in the history"
