@@ -362,6 +362,34 @@ is git-ignored so the key is never committed.
 | `LLM_PROVIDER` | `anthropic` | Which model answers in live mode (see *Live mode*) |
 | `WALLESTER_UC4_NARRATOR` | `mock` | `live`: the `LLM_PROVIDER` model (e.g. Groq, with `GROQ_API_KEY`) writes the case summary (`prompts/narrative_v1.txt`) when a case reaches Step 8. It only describes the band, score and next action already computed, every evidence id it cites is checked, and if the call fails the template summary is used and the audit row says so. Independent of `LIVE_MODE_READY` |
 
+## Demo login
+
+The analyst console (port 8700) opens on a sign-in page. There is one demo
+user, set up for the Money 2020 demo:
+
+- **Email:** `money2020@demo.com`
+- **Password:** `demo@money2020`
+
+After signing in you land on the page you first asked for, or the Operations
+dashboard. **Sign out** is at the foot of the sidebar. A session lasts 8 hours.
+The customer portal (port 8701) is not behind this login: customers keep
+their own access links.
+
+| Variable | Default | What it sets |
+|---|---|---|
+| `AUTH_ENABLED` | `true` | `false` turns the login off and opens every console page (local development) |
+| `DEMO_USERNAME` | `money2020@demo.com` | The demo user's email |
+| `DEMO_PASSWORD` | `demo@money2020` | The demo user's password |
+| `SESSION_SECRET` | random at start-up | Signs the session cookie. Unset means a restart signs everyone out |
+
+To turn it off, put `AUTH_ENABLED=false` in `uc4/.env` and restart
+`tools/serve.py`. Signed out, a page request redirects to `/login` and a JSON
+export or a document file answers `401` with JSON. Only `/login`, `/logout`
+and `/static/` are open. This is single-user demo auth (a signed, HttpOnly,
+SameSite=Lax cookie, with credentials compared in constant time), not
+production auth: there is no user database, lockout or password hashing.
+The code is in `web/auth.py` and the tests are in `tests/test_login.py`.
+
 **One clock.** Every timestamp, expiry and "waited N days" reads the injected
 clock in `orchestrator/clock.py`. The running servers use the real UTC time.
 The demo database and the test suite run on a fixed instant (`DEMO_START`,

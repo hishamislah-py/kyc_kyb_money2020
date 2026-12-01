@@ -27,6 +27,7 @@ from orchestrator.steps import document_quality                      # noqa: E40
 from portal import apply, server as portal_server                     # noqa: E402
 from tools import make_sample_documents as samples                    # noqa: E402
 from web import render, server as console_server                      # noqa: E402
+import console_login                                                  # noqa: E402
 
 PDF = b"%PDF-1.4\n% synthetic demo file\n"
 
@@ -136,6 +137,7 @@ def test_through_the_console_with_confirmation_and_the_portal_link_stops(demo):
     pbase = f"http://127.0.0.1:{portal.server_address[1]}"
     opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(CookieJar()),
                                          NoRedirect())
+    console_login.sign_in(opener, cbase)
 
     def go(url, fields=None):
         req = urllib.request.Request(url, urlencode(fields).encode() if fields else None)

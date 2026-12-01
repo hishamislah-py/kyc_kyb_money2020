@@ -34,6 +34,7 @@ from orchestrator.steps import communication                         # noqa: E40
 from portal import server as portal_server                            # noqa: E402
 from tools.run_demo import run as run_demo                            # noqa: E402
 from web import render, server as console_server                      # noqa: E402
+import console_login                                                  # noqa: E402
 
 KB = KnowledgeBase()
 CASE = "WAL-ONB-0014"
@@ -298,6 +299,7 @@ def test_the_console_has_the_labelled_control_and_the_portal_has_none(env):
     cbase, pbase = _serve(console), _serve(portal)
     opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(CookieJar()),
                                          NoRedirect())
+    console_login.sign_in(opener, cbase)
 
     def go(base, p, fields=None):
         req = urllib.request.Request(base + p, urlencode(fields).encode() if fields else None)

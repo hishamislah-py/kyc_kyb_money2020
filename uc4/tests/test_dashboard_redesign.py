@@ -25,6 +25,7 @@ from app import data                                                  # noqa: E4
 from orchestrator import db                                           # noqa: E402
 from tools.run_demo import run as run_demo                            # noqa: E402
 from web import render, server as console_server                      # noqa: E402
+import console_login                                                  # noqa: E402
 
 CSS = (ROOT / "web" / "static" / "app.css").read_text(encoding="utf-8")
 JS = (ROOT / "web" / "static" / "app.js").read_text(encoding="utf-8")
@@ -286,15 +287,16 @@ def test_the_server_serves_every_view(tmp_path):
     httpd = console_server.serve(0)
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     base = f"http://127.0.0.1:{httpd.server_address[1]}"
+    browser = console_login.opener(base)
     try:
         for p in ("/", "/?need=analyst", "/?need=oldest", "/?need=ready", "/?holds=none",
                   "/?restricted=1", "/?status=analyst_review_required", "/?band=not+scored",
                   "/?view=all"):
-            with urllib.request.urlopen(base + p) as r:
+            with browser.open(base + p) as r:
                 assert r.status == 200, p
                 text = r.read().decode()
             assert "Cases by status" in text and "Hold status" in text, p
-        with urllib.request.urlopen(base + "/?need=analyst") as r:
+        with browser.open(base + "/?need=analyst") as r:
             assert "Showing: <strong>Needs analyst</strong>" in r.read().decode()
     finally:
         httpd.shutdown()

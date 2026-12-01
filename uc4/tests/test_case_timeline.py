@@ -31,6 +31,7 @@ from orchestrator.kb import KnowledgeBase                             # noqa: E4
 from orchestrator.steps import communication, decision               # noqa: E402
 from tools.run_demo import run as run_demo                            # noqa: E402
 from web import render, server as console_server                      # noqa: E402
+import console_login                                                  # noqa: E402
 
 KB = KnowledgeBase()
 PDF = b"%PDF-1.4\n% synthetic demo file\n"
@@ -63,6 +64,7 @@ def site(built, tmp_path, monkeypatch):
     base = f"http://127.0.0.1:{httpd.server_address[1]}"
     opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(CookieJar()),
                                          NoRedirect())
+    console_login.sign_in(opener, base)
 
     def go(p, fields=None):
         req = urllib.request.Request(base + p, urlencode(fields).encode() if fields else None)

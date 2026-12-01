@@ -28,7 +28,10 @@ def fixed_clock():
 # a test's outcome depend on the machine it runs on. Each test starts without
 # them; a test that needs one sets it with monkeypatch.
 _SHELL_SETTINGS = ("LLM_PROVIDER", "WALLESTER_UC4_MODEL", "WALLESTER_UC4_TEMPERATURE",
-                   "WALLESTER_UC4_NARRATOR")
+                   "WALLESTER_UC4_NARRATOR",
+                   # The console's demo login (web/auth.py): every test runs with
+                   # it on and the default credentials, whatever the shell says.
+                   "AUTH_ENABLED", "DEMO_USERNAME", "DEMO_PASSWORD", "SESSION_SECRET")
 
 
 @pytest.fixture(autouse=True)

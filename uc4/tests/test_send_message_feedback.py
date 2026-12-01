@@ -24,6 +24,7 @@ sys.path.insert(0, str(ROOT))
 
 from app import data                                                  # noqa: E402
 from web import render, server as console_server                      # noqa: E402
+import console_login                                                  # noqa: E402
 
 CASE = "WAL-ONB-0002"
 
@@ -44,6 +45,7 @@ def site(tmp_path):
     base = f"http://127.0.0.1:{httpd.server_address[1]}"
     opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(CookieJar()),
                                          NoRedirect())
+    console_login.sign_in(opener, base)
 
     def go(p, fields=None):
         req = urllib.request.Request(base + p, urlencode(fields).encode() if fields else None)

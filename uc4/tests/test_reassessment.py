@@ -28,6 +28,7 @@ from orchestrator.orchestrator import RerunRefused                    # noqa: E4
 from orchestrator.reassessment import REASON                          # noqa: E402
 from orchestrator.steps import document_quality                       # noqa: E402
 from web import server as console_server                              # noqa: E402
+import console_login                                                  # noqa: E402
 
 PDF = b"%PDF-1.4\n% synthetic demo file\n"
 CASE = "WAL-ONB-0005"            # enhanced due diligence at the demo start
@@ -163,14 +164,14 @@ def test_the_console_offers_the_choice_and_carries_it_out(conn, db_path):
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     base = f"http://127.0.0.1:{httpd.server_address[1]}"
     try:
-        with urllib.request.urlopen(base + "/case/" + CASE) as r:
+        with console_login.opener(base).open(base + "/case/" + CASE) as r:
             page = r.read().decode("utf-8")
         assert "New evidence after assessment" in page and 'value="rerun"' in page
 
         class NoRedirect(urllib.request.HTTPRedirectHandler):
             def redirect_request(self, *a, **k):
                 return None
-        opener = urllib.request.build_opener(NoRedirect())
+        opener = console_login.opener(base, NoRedirect())
         body = urlencode({"case_id": CASE, "choice": "rerun", "reason": "checked it",
                           "back": "/case/" + CASE}).encode()
         try:

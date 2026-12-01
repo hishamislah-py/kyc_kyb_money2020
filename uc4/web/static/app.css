@@ -514,13 +514,13 @@ form.inline { display:contents; }
                color:var(--fg-faint); }
 .field .help { font-size:11.5px; color:var(--fg-faint); }
 
-input[type=text], textarea, select {
+input[type=text], input[type=email], input[type=password], textarea, select {
   font:inherit; font-size:14px; color:var(--fg);
   background:var(--ds-bg-input); border:1px solid var(--ds-border-input);
   border-radius:var(--ds-radius-lg); padding:8px 12px; width:100%; min-height:40px;
 }
-input[type=text]:hover, textarea:hover, select:hover { border-color:var(--ds-border-input-hover); }
-input[type=text]:focus, textarea:focus, select:focus {
+input[type=text]:hover, input[type=email]:hover, input[type=password]:hover, textarea:hover, select:hover { border-color:var(--ds-border-input-hover); }
+input[type=text]:focus, input[type=email]:focus, input[type=password]:focus, textarea:focus, select:focus {
   outline:2px solid var(--ds-focus-ring); outline-offset:2px;
 }
 textarea { min-height:64px; resize:vertical; }
@@ -844,3 +844,48 @@ details.doc[data-review]:focus-within, details.doc[data-review]:focus { outline:
 .panel, .actionbox { padding:20px; }
 .tile { border-radius:var(--ds-radius-card); box-shadow:var(--ds-card-shadow); }
 @media (max-width:767px) { .panel, .actionbox { padding:16px; } }
+
+/* ---------- Demo login (web/auth.py) -------------------------------------- */
+/* Who is signed in, and Sign out, at the foot of the rail. */
+.signedin { display:flex; align-items:center; justify-content:space-between; gap:8px;
+            font-size:12px; color:var(--rail-faint); }
+.signedin__who { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.signedin__out { flex:none; color:var(--rail-accent); font-weight:var(--ds-weight-semibold); }
+.signedin__out:hover { color:var(--rail-hi); text-decoration:underline; }
+
+/* The login page: no sidebar - one sign-in card in the middle of the canvas,
+   and the theme switch in the bottom-left corner on the shell's dark green.
+   Sized to match the team's other demo login (a 400px card). */
+.login-shell { position:relative; min-height:100vh; }
+.login__theme { position:fixed; left:16px; bottom:16px; z-index:1; }
+.login__theme .theme-toggle { gap:2px; padding:3px; background:var(--ds-shell-bg);
+                              border-color:var(--ds-shell-border); }
+.login__theme .theme-toggle button { height:29px; padding:0 9px; font-size:12.5px;
+                                     color:var(--ds-shell-text-hi); }
+.login__theme .theme-toggle button:hover { background:var(--ds-shell-hover); }
+.login__theme .theme-toggle button[aria-pressed="true"] {
+  background:var(--ds-shell-active-bg); color:var(--ds-shell-text-hi);
+  box-shadow:inset 0 0 0 1px var(--ds-shell-accent); }
+.main.login { display:grid; place-items:center; min-height:100vh; max-width:none;
+              margin:0 auto; padding:24px 16px 72px; }
+.login__card { width:100%; max-width:400px; background:var(--surface); border:1px solid var(--line);
+               border-top:var(--ds-card-top-width) solid var(--ds-card-top-color);
+               border-radius:var(--ds-radius-card); box-shadow:var(--ds-card-shadow);
+               padding:28px 29px 25px; }
+.login__card h1 { margin:0; font-size:21px; line-height:28px; font-weight:var(--ds-weight-semibold); }
+.login__sub { margin:3px 0 22px; font-size:13px; line-height:18px; color:var(--ds-text-accent); }
+.login__error { margin:-8px 0 16px; padding:8px 12px; font-size:12.5px; color:var(--ds-danger);
+                font-weight:var(--ds-weight-semibold); }
+.login__form .field { gap:6px; margin-bottom:16px; }
+.login__form .field label { font-size:12.5px; line-height:16px; text-transform:none; letter-spacing:0;
+                            color:var(--fg-mute); font-weight:var(--ds-weight-regular); }
+.login__form input[type=email], .login__form input[type=password] {
+  min-height:38px; padding:6px 12px; font-size:14px; }
+.login__form input[aria-invalid="true"] { border-color:var(--ds-danger); }
+.login__form .btn { width:100%; min-height:38px; margin-top:2px; font-size:14.5px;
+                    font-weight:var(--ds-weight-semibold); }
+
+@media (max-width:760px) {
+  .main.login { align-items:start; padding:40px 16px 72px; }
+  .login__card { padding:24px 20px 20px; }
+}
