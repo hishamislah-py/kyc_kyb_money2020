@@ -1,5 +1,5 @@
-/* The Light / Dark / System switch (Green & Mint, design-docs/theme-kit).
-   theme.js is the kit's controller, unchanged; this file only wires the three
+/* The Light / Dark switch (Green & Mint, design-docs/theme-kit).
+   theme.js is the kit's controller, unchanged; this file only wires the two
    buttons to it and shows them. The theme itself was already set before the
    first paint by the snippet in <head>. */
 import { initTheme, setPreference, getPreference } from "./theme.js";

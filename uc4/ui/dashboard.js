@@ -62,16 +62,14 @@
     });
   });
 
-  // The Light / Dark / System switch: the kit's theme.js, inlined so the page
+  // The Light / Dark switch: the kit's theme.js, inlined so the page
   // also works opened straight from disk (file://), where modules do not load.
   var KEY = "ds-theme";
-  var media = window.matchMedia("(prefers-color-scheme: light)");
   function getPreference() {
-    try { var v = localStorage.getItem(KEY); if (v === "light" || v === "dark") return v; } catch (e) {}
-    return "system";
+    try { if (localStorage.getItem(KEY) === "light") return "light"; } catch (e) {}
+    return "dark";
   }
-  function applyTheme(pref) {
-    var theme = pref === "system" ? (media.matches ? "light" : "dark") : pref;
+  function applyTheme(theme) {
     var root = document.documentElement;
     if (root.getAttribute("data-theme") === theme) return;
     root.classList.add("ds-theme-switching");
@@ -89,11 +87,10 @@
   Array.prototype.forEach.call(buttons, function (b) {
     b.addEventListener("click", function () {
       var pref = b.getAttribute("data-pref");
-      try { pref === "system" ? localStorage.removeItem(KEY) : localStorage.setItem(KEY, pref); } catch (e) {}
+      try { localStorage.setItem(KEY, pref); } catch (e) {}
       applyTheme(pref); sync();
     });
   });
-  media.addEventListener("change", function () { if (getPreference() === "system") applyTheme("system"); });
   applyTheme(getPreference()); sync();
   if (group) group.hidden = false;
 

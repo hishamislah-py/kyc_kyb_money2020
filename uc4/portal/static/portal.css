@@ -314,7 +314,7 @@ h2 { font-size:17px; font-weight:var(--ds-weight-semibold); margin:28px 0 10px; 
   .review dd { margin-bottom:6px; }
 }
 
-/* ---------- the Light / Dark / System switch, in the footer ------------- */
+/* ---------- the Light / Dark switch, in the footer ------------- */
 .theme-toggle { display:inline-flex; gap:4px; padding:4px; border:1px solid var(--line);
                 border-radius:var(--ds-radius-lg); background:var(--surface); }
 .theme-toggle[hidden] { display:none; }

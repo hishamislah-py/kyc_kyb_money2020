@@ -156,7 +156,7 @@ a:hover { text-decoration: underline; }
    holds the kit's recipes. The names below are this console's own words for
    those tokens, so the rules further down kept their vocabulary. The theme
    itself is set on <html data-theme="light|dark"> before the first paint,
-   from the Light / Dark / System switch (System follows the operating system). */
+   from the Light / Dark switch (dark unless light was chosen). */
 :root {
   --fg:var(--ds-text-primary); --fg-mute:var(--ds-text-secondary); --fg-faint:var(--ds-text-tertiary);
   --bg:var(--ds-bg-canvas); --surface:var(--ds-bg-surface); --surface-2:var(--ds-bg-raised);
@@ -326,7 +326,7 @@ a:hover { text-decoration:underline; }
       color:var(--rail-faint); }
 .kv code { font-family:var(--mono); font-size:11px; color:var(--rail-mute); }
 
-/* The Light / Dark / System switch, at the foot of the rail. Hidden until
+/* The Light / Dark switch, at the foot of the rail. Hidden until
    the script that drives it runs. */
 .theme-toggle { display:flex; gap:4px; padding:4px; border:1px solid var(--rail-line);
                 border-radius:var(--ds-radius-lg); }
