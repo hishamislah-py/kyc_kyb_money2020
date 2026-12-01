@@ -244,11 +244,12 @@ def test_light_dark_and_system_from_the_green_and_mint_kit():
     page = render.page("x", "", "Operations dashboard", conn=None)
     head = page.split("</head>")[0]
     # the snippet runs before the first stylesheet, and the kit loads first
-    assert head.index("prefers-color-scheme: light") < head.index("<link")
+    assert head.index("localStorage.getItem('ds-theme')") < head.index("<link")
     links = re.findall(r'href="/static/([^"]+)"', head)
     assert links == ["theme.css", "components.css", "app.css"], links
-    for pref in ("light", "dark", "system"):
+    for pref in ("light", "dark"):
         assert f'data-pref="{pref}"' in page
+    assert 'data-pref="system"' not in page, "no System mode"
     assert 'class="theme-toggle" role="group" aria-label="Colour theme" hidden' in page
     assert '<script type="module" src="/static/theme-switch.js">' in page
     assert 'data-theme="dark"' not in page, "the server never picks the theme"

@@ -7,9 +7,8 @@
 <meta name="color-scheme" content="dark light">
 <script>
   (function () {
-    var pref = 'system';
-    try { var v = localStorage.getItem('ds-theme'); if (v === 'light' || v === 'dark') pref = v; } catch (e) {}
-    var light = pref === 'light' || (pref === 'system' && matchMedia('(prefers-color-scheme: light)').matches);
+    var light = false;
+    try { light = localStorage.getItem('ds-theme') === 'light'; } catch (e) {}
     document.documentElement.setAttribute('data-theme', light ? 'light' : 'dark');
   })();
 </script>
@@ -33,7 +32,7 @@
     <div class="rail__foot">
       <div class="kv"><span>Knowledge base</span><code>kb-2026.09-poc-v17</code></div>
       <div class="kv"><span>Generated</span><code>2026-11-25 04:54 UTC</code></div>
-      <div class="theme-toggle" role="group" aria-label="Colour theme" hidden><button type="button" data-pref="light" aria-pressed="false">Light</button><button type="button" data-pref="dark" aria-pressed="false">Dark</button><button type="button" data-pref="system" aria-pressed="false">System</button></div>
+      <div class="theme-toggle" role="group" aria-label="Colour theme" hidden><button type="button" data-pref="light" aria-pressed="false">Light</button><button type="button" data-pref="dark" aria-pressed="false">Dark</button></div>
     </div>
   </aside>
 

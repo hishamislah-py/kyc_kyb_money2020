@@ -153,11 +153,10 @@ def page(title, body, view=None, active=None, flash=None, demo=False, step=None,
         '<div class="toasts" id="toasts">' + note_new + "</div>\n"
         '<main class="pmain">\n' + flash_html + next_step_card(step, cl) + body
         + "\n</main>\n"
-        # The Light / Dark / System switch: hidden until theme-switch.js shows it.
+        # The Light / Dark switch: hidden until theme-switch.js shows it.
         '<footer class="pfoot"><div class="theme-toggle" role="group" aria-label="Colour theme"'
         ' hidden><button type="button" data-pref="light" aria-pressed="false">Light</button>'
         '<button type="button" data-pref="dark" aria-pressed="false">Dark</button>'
-        '<button type="button" data-pref="system" aria-pressed="false">System</button>'
         "</div></footer>\n"
         '<script src="/static/portal.js" defer></script>\n'
         '<script type="module" src="/static/theme-switch.js"></script>\n</body>\n</html>\n')

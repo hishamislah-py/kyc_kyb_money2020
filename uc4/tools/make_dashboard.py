@@ -146,9 +146,8 @@ def build(cases: list[dict], kb_version: str, generated: str) -> str:
 <meta name="color-scheme" content="dark light">
 <script>
   (function () {{
-    var pref = 'system';
-    try {{ var v = localStorage.getItem('ds-theme'); if (v === 'light' || v === 'dark') pref = v; }} catch (e) {{}}
-    var light = pref === 'light' || (pref === 'system' && matchMedia('(prefers-color-scheme: light)').matches);
+    var light = false;
+    try {{ light = localStorage.getItem('ds-theme') === 'light'; }} catch (e) {{}}
     document.documentElement.setAttribute('data-theme', light ? 'light' : 'dark');
   }})();
 </script>
@@ -172,7 +171,7 @@ def build(cases: list[dict], kb_version: str, generated: str) -> str:
     <div class="rail__foot">
       <div class="kv"><span>Knowledge base</span><code>{html.escape(kb_version)}</code></div>
       <div class="kv"><span>Generated</span><code>{html.escape(generated)}</code></div>
-      <div class="theme-toggle" role="group" aria-label="Colour theme" hidden><button type="button" data-pref="light" aria-pressed="false">Light</button><button type="button" data-pref="dark" aria-pressed="false">Dark</button><button type="button" data-pref="system" aria-pressed="false">System</button></div>
+      <div class="theme-toggle" role="group" aria-label="Colour theme" hidden><button type="button" data-pref="light" aria-pressed="false">Light</button><button type="button" data-pref="dark" aria-pressed="false">Dark</button></div>
     </div>
   </aside>
 
@@ -327,16 +326,14 @@ JS = """/* Filtering and sorting. The table is complete in the HTML; this only n
     });
   });
 
-  // The Light / Dark / System switch: the kit's theme.js, inlined so the page
+  // The Light / Dark switch: the kit's theme.js, inlined so the page
   // also works opened straight from disk (file://), where modules do not load.
   var KEY = "ds-theme";
-  var media = window.matchMedia("(prefers-color-scheme: light)");
   function getPreference() {
-    try { var v = localStorage.getItem(KEY); if (v === "light" || v === "dark") return v; } catch (e) {}
-    return "system";
+    try { if (localStorage.getItem(KEY) === "light") return "light"; } catch (e) {}
+    return "dark";
   }
-  function applyTheme(pref) {
-    var theme = pref === "system" ? (media.matches ? "light" : "dark") : pref;
+  function applyTheme(theme) {
     var root = document.documentElement;
     if (root.getAttribute("data-theme") === theme) return;
     root.classList.add("ds-theme-switching");
@@ -354,11 +351,10 @@ JS = """/* Filtering and sorting. The table is complete in the HTML; this only n
   Array.prototype.forEach.call(buttons, function (b) {
     b.addEventListener("click", function () {
       var pref = b.getAttribute("data-pref");
-      try { pref === "system" ? localStorage.removeItem(KEY) : localStorage.setItem(KEY, pref); } catch (e) {}
+      try { localStorage.setItem(KEY, pref); } catch (e) {}
       applyTheme(pref); sync();
     });
   });
-  media.addEventListener("change", function () { if (getPreference() === "system") applyTheme("system"); });
   applyTheme(getPreference()); sync();
   if (group) group.hidden = false;
 

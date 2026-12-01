@@ -156,27 +156,23 @@ def _back(active, case_id):
 
 # Green & Mint (design-docs/theme-kit/head-snippet.html). Before any
 # stylesheet, so the first paint is already in the chosen theme: the stored
-# choice, else the operating system's.
+# choice, else dark.
 THEME_HEAD = (
     '<meta name="color-scheme" content="dark light">\n'
     "<script>\n"
     "  (function () {\n"
-    "    var pref = 'system';\n"
-    "    try { var v = localStorage.getItem('ds-theme'); "
-    "if (v === 'light' || v === 'dark') pref = v; } catch (e) {}\n"
-    "    var light = pref === 'light' || (pref === 'system' && "
-    "matchMedia('(prefers-color-scheme: light)').matches);\n"
+    "    var light = false;\n"
+    "    try { light = localStorage.getItem('ds-theme') === 'light'; } catch (e) {}\n"
     "    document.documentElement.setAttribute('data-theme', light ? 'light' : 'dark');\n"
     "  })();\n"
     "</script>\n")
 
-# The Light / Dark / System switch. Hidden until static/theme-switch.js runs,
+# The Light / Dark switch. Hidden until static/theme-switch.js runs,
 # so with the script blocked there is no button that does nothing.
 THEME_SWITCH = (
     '      <div class="theme-toggle" role="group" aria-label="Colour theme" hidden>'
     '<button type="button" data-pref="light" aria-pressed="false">Light</button>'
     '<button type="button" data-pref="dark" aria-pressed="false">Dark</button>'
-    '<button type="button" data-pref="system" aria-pressed="false">System</button>'
     "</div>\n")
 
 
@@ -286,7 +282,7 @@ def page(title, body, active, conn=None, case_id=None, role="analyst",
 
 def login_page(next_url="/", email="", error="") -> str:
     """The demo login: the sign-in card on the console's canvas, with only the
-    Light / Dark / System switch in the corner - no sidebar. The password
+    Light / Dark switch in the corner - no sidebar. The password
     field is never filled back in."""
     alert = ""
     if error:
